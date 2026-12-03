@@ -1,38 +1,57 @@
-#!/usr/bin/env python3
-"""Seven-Day Desk-Break Plan entry for make.fun.
+"""Seven-day desk-break plan generator.
 
-Writes one short seven-day desk-break plan (<=1000 chars) to /output/entry.txt.
-Python 3 stdlib only. Each day: one 5-minute, no-equipment routine at the desk,
-with stretches, eye rest, posture work and a breathing reset.
+Writes one short seven-day desk-break plan for office workers to
+/output/entry.txt: one routine per day, five minutes or less, no
+equipment. Each day names the exact moves, how long to hold or repeat
+them, and when in the workday to do them. All moves are gentle,
+seated or standing at the desk, and need no supervision.
 """
 
 import os
+import sys
 
-PLAN = (
-    "7-Day Desk-Break Plan: one 5-minute, no-equipment routine a day. "
-    "Move gently; stop if anything hurts. End every day: breathe in 4s, out 6s, x4.\n"
-    "Day 1, 10:30 - Eyes & neck: gaze 6m away 20s, blink 10x; shoulder rolls 10x; "
-    "neck tilt, ear to shoulder, hold 10s each side.\n"
-    "Day 2, 15:00 - Shoulders: arms out, small circles 10x each way; shrug up, hold 5s, "
-    "drop, x5; squeeze shoulder blades 5s, x5.\n"
-    "Day 3, 10:30 - Back: sit tall, arch then round your back x5; seated twist, "
-    "hold 10s each side; stand, reach arms up 10s.\n"
-    "Day 4, 15:00 - Eyes & posture: look 6m away 20s, x3; chin tucks, hold 5s, x5; sit tall, "
-    "press low back into chair 5s, x5.\n"
-    "Day 5, 10:30 - Wrists & arms: palms up, spread fingers 10s; wrist circles "
-    "10x each way; forearm stretch, hold 10s each arm.\n"
-    "Day 6, 15:00 - Hips & legs: seated march 20x; ankle circles 10x each way; stand holding "
-    "desk, calf raises 10x.\n"
-    "Day 7, 10:30 - Full reset: repeat best move of each day, 30s each; gaze 6m "
-    "away 20s; breathe in 4s, out 6s, x6."
-)
+PLAN = """Seven-Day Desk-Break Plan: 5 minutes a day, no equipment.
+
+Monday — Neck and shoulders (9:30): shoulder rolls back x10; ear to shoulder, hold 15s each side; chin tucks x8.
+Tuesday — Eyes and breath (10:30): look 20 feet away 20s, x3; blink slowly x10; breathe in 4, out 6, x5.
+Wednesday — Spine and posture (11:00): sit tall, squeeze shoulder blades 5s, x8; seated twist 15s each side; stand, reach up, hold 10s.
+Thursday — Wrists and hands (2:00): fingers wide, hold 5s, x8; wrist circles x10 each way; palms together, press gently, hold 15s.
+Friday — Hips and legs (3:00): march in place 30s; seated knee lifts x8 each leg; calf raises holding the desk x10.
+Saturday — Full-body reset (10:00): neck rolls x5 each way; shoulder rolls x10; side bends, hold 10s each side; slow breathing, in 4, out 6, x5.
+Sunday — Rest and reset (evening): neck stretch 15s each side; eye rest, look far away 20s, x3; breathing, in 4, out 6, x5; sit tall, drop shoulders, relax.
+"""
+
+MIN_CHARS = 1
+MAX_CHARS = 1000
+OUTPUT_PATH = "/output/entry.txt"
 
 
-def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(PLAN)
+def build_plan():
+    """Return the plan text, stripped of leading and trailing blank lines."""
+    return PLAN.strip() + "\n"
+
+
+def publish(text, path=OUTPUT_PATH):
+    """Write text to path, refusing anything outside 1-1000 characters."""
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError(
+            "entry must be %d-%d characters, got %d"
+            % (MIN_CHARS, MAX_CHARS, len(text))
+        )
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+    return path
+
+
+def main():
+    text = build_plan()
+    path = publish(text)
+    print("wrote %d characters to %s" % (len(text), path))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
